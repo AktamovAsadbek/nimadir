@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CREOVIX — Креативная ИИ-платформа</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030305;
+            --accent: #7c3aed;
+            --accent-glow: rgba(124, 58, 237, 0.5);
+            --secondary: #ec4899;
+            --text-main: #ffffff;
+            --text-dim: #9ca3af;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --card-hover: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background Orbs */
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            animation: float 20s infinite ease-in-out;
+            opacity: 0.6;
+        }
+        
+        .orb-1 {
+            width: 500px; height: 500px;
+            background: rgba(124, 58, 237, 0.3);
+            top: -10%; left: -10%;
+        }
+
+        .orb-2 {
+            width: 400px; height: 400px;
+            background: rgba(236, 72, 153, 0.2);
+            top: 40%; right: -5%;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, 50px) scale(1.1); }
+        }
+
+        /* NAVIGATION BAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background: rgba(3, 3, 5, 0.6);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo { 
+            font-size: 26px; 
+            font-weight: 800; 
+            letter-spacing: 1px; 
+            background: linear-gradient(to right, #fff, #a1a1aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links { display: flex; gap: 35px; align-items: center; }
+        .nav-links a, .dropbtn {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: none; border: none; cursor: pointer;
+            font-family: inherit;
+        }
+
+        .nav-links a:hover, .dropbtn:hover { 
+            color: white; 
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        /* DROPDOWN MENU */
+        .dropdown { position: relative; padding-bottom: 10px; margin-bottom: -10px; }
+        .dropdown-content {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: rgba(15, 15, 20, 0.95);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            min-width: 240px;
+            padding: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8);
+            transition: all 0.3s ease;
+        }
+        .dropdown:hover .dropdown-content { 
+            opacity: 1; 
+            visibility: visible; 
+            transform: translateX(-50%) translateY(0); 
+        }
+        .dropdown-content a {
+            display: block;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 4px;
+            transition: 0.2s;
+        }
+        .dropdown-content a:hover {
+            background: var(--glass);
+            color: #fff;
+            padding-left: 20px;
+        }
+
+        /* Buttons */
+        .btn-main {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 100px;
+            font-weight: 700;
+            font-family: inherit;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px var(--accent-glow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-main::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        .btn-main:hover::before { left: 100%; }
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px var(--accent-glow);
+        }
+
+        /* HERO SECTION */
+        .hero { 
+            text-align: center; 
+            padding: 100px 5% 60px; 
+            position: relative;
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            font-size: 14px;
+            color: #e2e8f0;
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .hero h1 { 
+            font-size: clamp(40px, 6vw, 72px); 
+            font-weight: 800; 
+            letter-spacing: -2px; 
+            line-height: 1.1;
+            margin-bottom: 24px; 
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+        
+        /* Dynamic Gradient Text Effect */
+        .hero h1 span {
+            background: linear-gradient(to right, #7c3aed, #ec4899, #f59e0b, #7c3aed);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientMove 5s linear infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% center; }
+            100% { background-position: 300% center; }
+        }
+
+        .hero p { 
+            color: var(--text-dim); 
+            font-size: clamp(16px, 2vw, 20px); 
+            max-width: 700px; 
+            margin: 0 auto 40px; 
+            line-height: 1.6;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        /* BENTO GRID */
+        .bento-container {
+            padding: 0 5% 80px;
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-auto-rows: 280px;
+            grid-gap: 24px;
+        }
+
+        .bento-item {
+            background: #0f0f14;
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+        }
+
+        .bento-img {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.5;
+            transition: 0.5s ease;
+        }
+
+        .bento-item:hover { 
+            border-color: rgba(255,255,255,0.2); 
+            transform: translateY(-8px); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        
+        .bento-item:hover .bento-img {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+
+        .bento-content {
+            position: absolute;
+            bottom: 0; left: 0; width: 100%;
+            padding: 30px;
+            background: linear-gradient(to top, rgba(5,5,10,0.95) 0%, rgba(5,5,10,0.6) 60%, transparent 100%);
+            z-index: 2;
+        }
+
+        .bento-icon {
+            width: 48px; height: 48px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            border: 1px solid rgba(255,255,255,0.05);
+            font-size: 24px;
+        }
+
+        .large { grid-column: span 2; grid-row: span 2; }
+        .wide { grid-column: span 2; }
+
+        .bento-item h3 { margin: 0 0 8px 0; font-size: 24px; font-weight: 700; color: #fff; }
+        .bento-item p { color: #d1d5db; font-size: 15px; margin: 0; line-height: 1.5; }
+        .large h3 { font-size: 32px; }
+        .large p { font-size: 16px; }
+
+        /* Images for Bento Grid from Unsplash */
+        .bg-1 { background-image: url('https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?q=80&w=800&auto=format&fit=crop'); }
+        .bg-2 { background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop'); }
+        .bg-3 { background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800&auto=format&fit=crop'); }
+        .bg-4 { background-image: url('https://images.unsplash.com/photo-1634152962476-4b8a00e1915c?q=80&w=800&auto=format&fit=crop'); }
+
+        /* LOGIN MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .auth-card {
+            background: #0f0f14;
+            border: 1px solid var(--glass-border);
+            padding: 40px;
+            border-radius: 32px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            transform: translateY(20px) scale(0.95);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-overlay.active .auth-card {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Subtle glowing edge for modal */
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        .auth-icon {
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 20px var(--accent-glow);
+        }
+
+        .auth-card h2 { font-size: 28px; margin-bottom: 8px; font-weight: 700; }
+        .auth-card p { color: var(--text-dim); margin-bottom: 30px; }
+
+        .btn-social {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            color: white;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-weight: 500;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        .btn-social:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 24px 0;
+            color: #52525b;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--glass-border);
+        }
+        .divider::before { margin-right: 15px; }
+        .divider::after { margin-left: 15px; }
+
+        .input-group { text-align: left; margin-bottom: 20px; }
+        .input-group label { 
+            display: block; 
+            font-size: 12px; 
+            color: #a1a1aa; 
+            margin-bottom: 8px; 
+            font-weight: 500;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            outline: none;
+            transition: 0.3s;
+        }
+        .input-group input:focus {
+            border-color: var(--accent);
+            background: rgba(124, 58, 237, 0.05);
+            box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1);
+        }
+
+        .close-btn {
+            background: none; 
+            border: none; 
+            color: #71717a; 
+            margin-top: 20px; 
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        .close-btn:hover { color: white; }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .bento-grid { grid-template-columns: repeat(2, 1fr); }
+            .large { grid-column: span 2; }
+            .wide { grid-column: span 2; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .bento-grid { grid-template-columns: 1fr; }
+            .large, .wide { grid-column: span 1; }
+            .hero h1 { font-size: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <nav class="navbar">
+        <div class="logo">CREOVIX</div>
+        <div class="nav-links">
+            <a href="#">Главная</a>
+            <div class="dropdown">
+                <button class="dropbtn">AI-инструменты ▾</button>
+                <div class="dropdown-content">
+                    <a href="#">✨ Изображения</a>
+                    <a href="#">🎬 Видео</a>
+                    <a href="#">👄 Lip-Sync</a>
+                    <a href="#">📝 Аудио/Видео → Текст</a>
+                    <a href="#">📱 AI-карусель</a>
+                </div>
+            </div>
+            <a href="#">Как использовать?</a>
+            <a href="#">История</a>
+            <a href="#">Заработать</a>
+        </div>
+        <button class="btn-main" onclick="toggleAuth()">Войти в систему</button>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-badge">🚀 CREOVIX 2.0 уже доступен</div>
+        <h1>Расширяйте <span>границы творчества</span> с ИИ</h1>
+        <p>Создавайте потрясающие визуальные шедевры, кинематографичные видео и анимации из простого текста. Премиум качество и мощь нейросетей в один клик.</p>
+        <button class="btn-main" style="padding: 16px 40px; font-size: 18px;" onclick="toggleAuth()">Начать бесплатно ✦</button>
+    </header>
+
+    <section class="bento-container">
+        <div class="bento-grid">
+            <a href="#" class="bento-item large">
+                <div class="bento-img bg-1"></div>
+                <div class="bento-content">
+                    <div class="bento-icon">✨</div>
+                    <h3>Создать изображение</h3>
+                    <p>Генерация артов высочайшего качества с помощью передовых моделей Flux, Banana Pro и Grok. Фотореализм и стилизация.</p>
+                </div>
+            </a>
+            
+            <a href="#" class="bento-item wide">
+                <div class="bento-img bg-2"></div>
+                <div class="bento-content">
+                    <div class="bento-icon">🎬</div>
+                    <h3>Video Generation</h3>
+                    <p>Технологии Kling, Sora 2 и Veo для создания гиперреалистичных видеороликов.</p>
+                </div>
+            </a>
+            
+            <a href="#" class="bento-item">
+                <div class="bento-img bg-3"></div>
+                <div class="bento-content">
+                    <div class="bento-icon">🕺</div>
+                    <h3>Motion Control V3</h3>
+                    <p>Точный перенос движения на видео любого персонажа.</p>
+                </div>
+            </a>
+            
+            <a href="#" class="bento-item">
+                <div class="bento-img bg-4"></div>
+                <div class="bento-content">
+                    <div class="bento-icon">📱</div>
+                    <h3>AI Carousel</h3>
+                    <p>Автоматическое создание вирального контента для соцсетей.</p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <div class="modal-overlay" id="authModal">
+        <div class="auth-card">
+            <div class="auth-icon">✦</div>
+            <h2>Добро пожаловать</h2>
+            <p>Начни создавать с искусственным интеллектом</p>
+
+            <button class="btn-social">
+                <img src="https://www.svgrepo.com/show/355037/google.svg" width="20" alt="Google"> 
+                Продолжить с Google
+            </button>
+            <button class="btn-social">
+                <img src="https://www.svgrepo.com/show/349577/yandex.svg" width="20" alt="Yandex"> 
+                Продолжить с Яндекс
+            </button>
+
+            <div class="divider">ИЛИ ЧЕРЕЗ EMAIL</div>
+
+            <div class="input-group">
+                <label>Имя (необязательно)</label>
+                <input type="text" placeholder="Как к вам обращаться?">
+            </div>
+            <div class="input-group">
+                <label>Email адрес</label>
+                <input type="email" placeholder="name@example.com">
+            </div>
+
+            <button class="btn-main" style="width: 100%; margin-top: 10px;">Продолжить ✦</button>
+            <button class="close-btn" onclick="toggleAuth()">Вернуться назад</button>
+        </div>
+    </div>
+
+    <script>
+        function toggleAuth() {
+            const modal = document.getElementById('authModal');
+            if (modal.classList.contains('active')) {
+                modal.style.opacity = '0';
+                setTimeout(() => {
+                    modal.classList.remove('active');
+                    modal.style.display = 'none';
+                }, 300);
+            } else {
+                modal.style.display = 'flex';
+                // Trigger reflow
+                void modal.offsetWidth;
+                modal.classList.add('active');
+                modal.style.opacity = '1';
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('authModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                toggleAuth();
+            }
+        });
+    </script>
+</body>
+</html>
